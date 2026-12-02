@@ -54,6 +54,9 @@
     function wake(delay=150) {
         clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>deliver().catch(()=>{}),delay);
     }
+    function nextDelivery(job) {
+        return Math.max(job.sendAt||0,job.retryAt||0,job.lease||0);
+    }
     async function deliver() {
         if (delivering||!navigator.onLine) return;
         delivering=true;
@@ -61,7 +64,7 @@
             for (const job of await getJobs()) {
                 let claimed=false;
                 await changeJob(job.key,latest=>{
-                    if (!latest || latest.revision!==job.revision || Math.max(latest.retryAt,latest.lease||0)>Date.now()) return;
+                    if (!latest || latest.revision!==job.revision || nextDelivery(latest)>Date.now()) return;
                     claimed=true;return {...latest,lease:Date.now()+10500};
                 });
                 if (!claimed) continue;
@@ -83,7 +86,7 @@
         } finally {
             delivering=false;
             const pending=await getJobs();
-            if (pending.length) wake(Math.max(100,Math.min(...pending.map(x=>Math.max(x.lease||0,x.retryAt||0)))-Date.now()));
+            if (pending.length) wake(Math.max(100,Math.min(...pending.map(nextDelivery))-Date.now()));
         }
     }
     async function reconnect(course,profile) {
@@ -277,7 +280,12 @@
             changeJob(key,prior=>{
                 if (prior?.payload.submitted && !summary.submitted) return;
                 const revision=Math.max(Date.now(),(prior?.revision||0)+1);
-                return {key,student:profile.student,course,token:profile.token,revision,failures:0,retryAt:0,payload:{...payload,revision}};
+                // Save each draft locally now; a fixed deadline collects the latest answers.
+                const batchDraft=published && course==='oop' && summary.paper==='teacher' && !summary.submitted;
+                const nextDraft=prior?.lease>Date.now()?Date.now()+60000:prior?.sendAt;
+                const sendAt=batchDraft?(nextDraft||Date.now()+60000):0;
+                const retryAt=batchDraft?(prior?.retryAt||0):0;
+                return {key,student:profile.student,course,token:profile.token,revision,sendAt,failures:0,retryAt,payload:{...payload,revision}};
             }).then(()=>wake(summary.submitted?50:450)).catch(()=>seen.delete(summary.id));
         }
         let visitor=localStorage.getItem('preview.classroom.visitor');
