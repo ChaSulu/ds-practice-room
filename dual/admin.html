@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模拟考管理台</title><link rel="stylesheet" href="https://chasulu.github.io/ds-practice-room/dual/admin.css"><script src="https://chasulu.github.io/ds-practice-room/dual/admin.js" defer></script></head>
+<body>
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="brand"><span class="book" aria-hidden="true"></span>模拟考管理台</div>
+    <nav aria-label="管理导航">
+      <button data-tab="exams"><i aria-hidden="true">▤</i>试卷管理</button>
+      <button data-tab="bank"><i aria-hidden="true">▦</i>题库管理</button>
+      <button data-tab="records"><i aria-hidden="true">✓</i>答卷与成绩</button>
+    </nav>
+    <div class="local"><i></i><a href="https://chasulu.w7s.cloud/ds-class-scores/dual/teacher">返回管理后台</a><button type="button" data-act="stop" id="stop" hidden>关闭后台</button></div>
+  </aside>
+  <main class="main"><header class="head"><div><h1 id="heading">试卷管理</h1><p id="subhead"></p></div><div id="primary-action"></div></header>
+    <div id="stats" class="stats"></div><div id="notice" role="status" hidden></div><section id="content" aria-live="polite"></section>
+  </main>
+</div>
+<dialog id="panel"><form id="form"><header class="dialog-head"><h2 id="panel-title"></h2><button type="button" id="close" class="close" aria-label="关闭">×</button></header>
+  <div class="dialog-body" id="fields"></div><div class="form-error" role="alert" id="form-error" hidden></div><footer id="panel-foot"></footer></form></dialog>
+</body></html>

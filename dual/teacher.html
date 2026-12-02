@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双科管理后台</title><link rel="stylesheet" href="https://chasulu.github.io/ds-practice-room/dual/teacher.css"><script src="https://chasulu.github.io/ds-practice-room/dual/teacher.js" defer></script></head>
+<body>
+<header><div><a href="https://chasulu.github.io/ds-practice-room/">← 返回选课</a><strong>管理后台</strong><a href="https://chasulu.w7s.cloud/ds-class-scores/admin">数据结构管理后台</a></div><button id="logout" hidden>退出管理</button></header>
+<main>
+  <section id="login" hidden><h1>管理员登录</h1><p id="login-help"></p><form id="login-form"><label id="password-field">管理口令<input type="password" name="password" autocomplete="current-password"></label><label class="check"><input type="checkbox" name="remember">记住这台设备 30 天</label><button class="primary">进入管理后台</button></form></section>
+  <div id="app" hidden>
+    <div class="toolbar"><h1>班级管理</h1><label>科目 <select id="course"><option value="oop">面向对象的程序设计</option><option value="ds">数据结构</option></select></label></div>
+    <nav id="tabs" aria-label="管理功能"></nav><section id="view"></section>
+  </div>
+  <p id="notice" role="status"></p>
+</main>
+<dialog id="dialog"><form id="dialog-form"><h2 id="dialog-title"></h2><div id="dialog-body"></div><p id="dialog-error" role="alert"></p><footer><button type="button" id="cancel">关闭</button><button id="save" class="primary">保存</button></footer></form></dialog>
+</body></html>

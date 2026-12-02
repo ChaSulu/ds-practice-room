@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>选择课程 · 课程练习站</title>
+  <style>
+    :root{color-scheme:light;--ink:#192c2d;--muted:#556669;--line:#d9e0db;--green:#126052;font:16px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:var(--ink);background:#f7f8f5}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .wrap{max-width:1184px;margin:auto;padding:0 clamp(20px,5vw,72px)}
+    header{background:#fcfdfa;border-bottom:1px solid var(--line)}
+    header .wrap{height:72px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:700;letter-spacing:.03em}
+    .symbol{height:31px;width:32px;background:#254c47;border-radius:8px;display:grid;place-items:center;position:relative}
+    .symbol:before,.symbol:after{content:"";position:absolute;top:9px;width:8px;height:12px;border:1.4px solid #e6f2d8}
+    .symbol:before{left:6px;transform:skewY(10deg);border-radius:2px 1px 1px 1px}
+    .symbol:after{right:6px;transform:skewY(-10deg);border-radius:1px 2px 1px 1px}
+    .local{display:flex;align-items:center;gap:8px;font-size:13px;color:#53645f}
+    .local:before{content:"";width:7px;height:7px;background:#53876b;border-radius:50%}
+    main.wrap{padding-top:clamp(38px,8vh,90px);padding-bottom:60px}
+    h1{font-size:clamp(32px,3.7vw,52px);line-height:1.14;margin:0 0 32px;font-weight:720;letter-spacing:-.04em}
+    .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+    .course{--accent:#156152;display:flex;flex-direction:column;overflow:hidden;border:1px solid #d5ded8;border-radius:15px;color:inherit;text-decoration:none;background:white;box-shadow:0 5px 18px #203a3006;transition:border-color .18s,box-shadow .18s,transform .18s}
+    .course.oop{--accent:#4b4e8e}
+    .course:hover,.course:focus-visible{border-color:var(--accent);box-shadow:0 8px 22px #1f333410;transform:translateY(-3px)}
+    .course:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+    .visual{position:relative;display:flex;justify-content:center;align-items:center;aspect-ratio:2.19/1;min-height:137px;border-bottom:1px solid #d4e0d9;background:radial-gradient(#75968944 .8px,transparent .9px) 4px 4px/13px 13px,linear-gradient(120deg,#ecf4e7,#deeee6)}
+    .oop .visual{border-color:#dbddec;background:radial-gradient(#8283a944 .8px,transparent .9px) 4px 4px/13px 13px,linear-gradient(120deg,#edecf7,#e4e7f4)}
+    canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+    .info{display:flex;flex-direction:column;flex:1;padding:25px 28px 23px}
+    .info h2{margin:0 0 7px;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.035em;line-height:1.4}
+    .info p{margin:0;color:var(--muted);font-size:15px}
+    .open{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e5e9e5;margin-top:25px;padding-top:15px;color:var(--accent);font-size:14px;font-weight:650}
+    .arrow{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#eef5ef;font:20px/1 system-ui}
+    .oop .arrow{background:#f0eff8}
+    @media(max-width:680px){header .wrap{height:58px}main.wrap{padding-top:30px}.courses{grid-template-columns:1fr;gap:16px}h1{margin-bottom:20px}.visual{aspect-ratio:3.15/1}.info{padding:16px 19px}.open{margin-top:14px;padding-top:10px}.info p{font-size:14px}.brand{font-size:16px}}
+    @media(prefers-reduced-motion:reduce){.course{transition:none}.course:hover,.course:focus-visible{transform:none}}
+  .ds-access {color:#233831;border:1px solid #c7d7ce;border-radius:12px;padding:24px;width:min(88vw,420px);box-sizing:border-box}
+    .ds-access::backdrop {background:#192a2466}.ds-access h2{margin:0 0 12px}.ds-access label{display:grid;gap:6px}.ds-access input,.ds-access button{font:inherit;padding:7px 10px}
+    .ds-access footer{display:flex;justify-content:flex-end;gap:8px}.ds-access button{cursor:pointer}.ds-access [role=alert]{color:#a33}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><div class="brand"><span class="symbol" aria-hidden="true"></span>课程练习站</div><a id="teacher" href="https://chasulu.w7s.cloud/ds-class-scores/dual/teacher" style="color:#245c50">管理后台</a></div></header>
+  <main class="wrap">
+    <h1>选择课程</h1>
+    <div class="courses">
+      <a class="course" href="https://chasulu.github.io/ds-practice-room/original-ds.html" aria-label="数据结构，进入数据结构练习站">
+        <div class="visual"><canvas id="tree" aria-hidden="true"></canvas></div>
+        <div class="info"><h2>数据结构</h2><p>线性表、树、图与算法</p><div class="open">进入数据结构练习站<span class="arrow" aria-hidden="true">→</span></div></div>
+      </a>
+      <a class="course oop" href="https://chasulu.github.io/ds-practice-room/dual/原程序设计练习.html?entry=direct" aria-label="面向对象的程序设计，进入程序设计模拟考试平台">
+        <div class="visual"><canvas id="objects" aria-hidden="true"></canvas></div>
+        <div class="info"><h2>面向对象的程序设计</h2><p>Python 基础、类与对象、编程练习</p><div class="open">进入程序设计模拟考试平台<span class="arrow" aria-hidden="true">→</span></div></div>
+      </a>
+    </div>
+  </main>
+  <script>
+    if (location.protocol === 'file:') {
+      document.querySelector('.course.oop').href = './原程序设计练习.html?entry=direct';
+    } else {
+      fetch('https://chasulu.w7s.cloud/ds-class-scores/dual/api/class/config?course=oop').then(r=>r.ok?r.json():null).then(config=>{
+        if(config?.enabled) document.querySelector('#teacher').hidden=false;
+      }).catch(()=>{});
+    }
+// The original data-structures course is unlocked by its class or guest share link.
+const dsCourse = document.querySelector('.course:not(.oop)');
+const originalClass = new URL(dsCourse.href);
+const shareKey = 'ds-practice-room.original-share';
+function dataStructuresTarget(fragment) {
+  const regular = /^#[\w-]{43}$/.test(fragment);
+  const guest = /^#p=[\w-]{43}$/.test(fragment);
+  if (!regular && !guest) return null;
+  const url = new URL(guest ? 'practice.html' : 'original-ds.html', originalClass);
+  url.hash = fragment;
+  return url;
+}
+let dsTarget = dataStructuresTarget(location.hash);
+try {
+  if (dsTarget) sessionStorage.setItem(shareKey, dsTarget.hash);
+  else dsTarget = dataStructuresTarget(sessionStorage.getItem(shareKey) || '');
+} catch { /* The current share link still works with browser storage disabled. */ }
+if (dsTarget) {
+  dsCourse.href = dsTarget.href;
+} else {
+  dsCourse.querySelector('.open').firstChild.textContent = '使用原分享链接进入';
+  const dialog = document.createElement('dialog');
+  dialog.className = 'ds-access';
+  dialog.innerHTML = '<form><h2>进入数据结构</h2><p>粘贴原来的班级链接，或免登录练习链接。</p>' +
+    '<label>原分享链接<input type="url" required aria-describedby="ds-link-error" placeholder="https://…"></label>' +
+    '<p id="ds-link-error" role="alert"></p><footer><button type="button">取消</button><button type="submit">进入练习站</button></footer></form>';
+  document.body.append(dialog);
+  dsCourse.onclick = event => { event.preventDefault(); dialog.showModal(); };
+  dialog.querySelector('[type=button]').onclick = () => dialog.close();
+  dialog.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const input = dialog.querySelector('input');
+    const provided = new URL(input.value);
+    const next = dataStructuresTarget(provided.hash);
+    const home = new URL('./', originalClass);
+    const permittedPaths = ['', 'index.html', 'original-ds.html', 'practice.html'].map(path => new URL(path, home).pathname);
+    if (!next || provided.origin !== home.origin || !permittedPaths.includes(provided.pathname)) {
+      dialog.querySelector('[role=alert]').textContent = '请粘贴数据结构练习站的完整原链接，保留 # 后面的字符。';
+      input.focus(); return;
+    }
+    try { sessionStorage.setItem(shareKey, next.hash); } catch {}
+    location.assign(next.href);
+  };
+}
+
+    function paint(canvas, draw) {
+      const w=canvas.clientWidth, h=canvas.clientHeight;
+      if(!w || !h)return;
+      const ratio=window.devicePixelRatio||1;
+      canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
+      const c=canvas.getContext('2d');
+      c.scale(ratio,ratio);
+      const scale=Math.min((w-24)/420,(h-16)/185);
+      c.translate((w-420*scale)/2,(h-185*scale)/2);c.scale(scale,scale);
+      c.lineWidth=2;c.lineCap='round';c.lineJoin='round';
+      draw(c);
+    }
+    function tree(c) {
+      const nodes=[[210,29,8],[132,87,4],[288,87,12],[88,150,2],[173,150,6],[247,150,10],[332,150,14]];
+      for(let i=1;i<nodes.length;i++){
+        const [x,y]=nodes[i], [px,py]=nodes[Math.floor((i-1)/2)];
+        c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.strokeStyle='#6e9082';c.stroke();
+      }
+      nodes.forEach(([x,y,value],i)=>{
+        c.beginPath();c.arc(x,y,19,0,Math.PI*2);
+        c.fillStyle=i===0?'#2a6859':i===4?'#f4db9a':'#f7faf1';c.fill();
+        c.strokeStyle=i===0?'#2a6859':'#779685';c.lineWidth=1.6;c.stroke();
+        c.font='600 16px Consolas, monospace';c.textAlign='center';c.textBaseline='middle';
+        c.fillStyle=i===0?'#fff':'#36574c';c.fillText(value,x,y+1);
+      });
+    }
+    function objects(c) {
+      c.strokeStyle='#9297b6';c.setLineDash([3,4]);
+      c.beginPath();c.moveTo(226,85);c.lineTo(253,85);c.lineTo(253,51);c.lineTo(278,51);
+      c.moveTo(253,85);c.lineTo(253,138);c.lineTo(278,138);c.stroke();c.setLineDash([]);
+      function box(x,y,w,h,fill,stroke,r=8){
+        c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();
+      }
+      function label(s,x,y,color,size,bold=false){
+        c.font=(bold?'600 ':'')+size+'px Consolas, monospace';c.fillStyle=color;c.textBaseline='middle';c.textAlign='left';c.fillText(s,x,y);
+      }
+      box(64,32,162,114,'#f9f9ff','#7e86ab');
+      c.save();c.beginPath();c.roundRect(64,32,162,39,[8,8,0,0]);c.clip();c.fillStyle='#525b8b';c.fillRect(64,32,162,39);c.restore();
+      label('class Point',78,53,'white',16,true);label('x: float',80,91,'#505b78',14);label('y: float',80,119,'#505b78',14);
+      box(279,32,90,38,'#f9f9ff','#969ebc');box(279,119,90,38,'#f9f9ff','#969ebc');
+      label('p(2, 3)',290,52,'#515d81',15);label('q(5, 1)',290,139,'#515d81',15);
+    }
+    const graphics=[[document.querySelector('#tree'),tree],[document.querySelector('#objects'),objects]];
+    const redraw=()=>graphics.forEach(([el,draw])=>paint(el,draw));
+    redraw();window.addEventListener('resize',redraw);
+  </script>
+</body></html>

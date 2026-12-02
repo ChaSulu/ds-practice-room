@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打开程序设计练习</title>
+  <script>
+    const entry = location.protocol === 'file:' ? './原程序设计练习.html' : '原程序设计练习.html';
+    const destination = new URL(entry, location.href);
+    const params = new URLSearchParams(location.search);
+    destination.searchParams.set('entry','direct');
+    for (const key of ['mode','set','name','view','from','exam']) {
+      if (params.has(key)) destination.searchParams.set(key,params.get(key));
+    }
+    location.replace(destination);
+  </script>
+</head>
+<body><a href="原程序设计练习.html?entry=direct">打开原来的程序设计练习页</a></body>
+</html>
