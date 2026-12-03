@@ -23,6 +23,7 @@ button.danger{color:#9a3439}
 .sidebar nav i{font:20px/1 system-ui;width:19px;text-align:center;color:#add1d4}
 .local{margin-top:auto;padding:24px 13px 0;color:#bfd0da;font-size:12px;display:flex;align-items:center;gap:9px}
 .local i{height:7px;width:7px;border-radius:50%;background:#8ed1ba}
+.local a{color:inherit;font-size:13px;line-height:28px;text-underline-offset:3px}
 .local button{margin-left:auto;padding:3px 0;color:#c9d9e4;background:none;border:0;font-size:12px;min-height:24px}.local button:hover{color:white;text-decoration:underline}
 .main{padding:40px clamp(20px,4.2vw,70px);width:100%;max-width:1600px;margin:0 auto}
 .head,.panel-tools,.row,.table-actions,.dialog-head,#panel-foot,.filters{display:flex;align-items:center;gap:10px}
