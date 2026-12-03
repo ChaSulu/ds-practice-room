@@ -17,8 +17,13 @@
     .symbol:before,.symbol:after{content:"";position:absolute;top:9px;width:8px;height:12px;border:1.4px solid #e6f2d8}
     .symbol:before{left:6px;transform:skewY(10deg);border-radius:2px 1px 1px 1px}
     .symbol:after{right:6px;transform:skewY(-10deg);border-radius:1px 2px 1px 1px}
-    .local{display:flex;align-items:center;gap:8px;font-size:13px;color:#53645f}
-    .local:before{content:"";width:7px;height:7px;background:#53876b;border-radius:50%}
+    .local{font-size:13px;font-weight:400;color:#53645f}
+    .site-status{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;--dot:#87928f;--halo:#e8ece9}
+    .site-status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 3px var(--halo)}
+    .site-status[data-state="online"]{--dot:#22834e;--halo:#deefe4}
+    .site-status[data-state="offline"]{--dot:#bc3939;--halo:#f6e3e2}
+    .site-status:hover{background:#edf2ee}
+    .site-status:focus-visible{outline:2px solid var(--green);outline-offset:2px}
     main.wrap{padding-top:clamp(38px,8vh,90px);padding-bottom:60px}
     h1{font-size:clamp(32px,3.7vw,52px);line-height:1.14;margin:0 0 32px;font-weight:720;letter-spacing:-.04em}
     .courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
@@ -43,7 +48,10 @@
   </style>
 </head>
 <body>
-  <header><div class="wrap"><div class="brand"><span class="symbol" aria-hidden="true"></span>课程练习站</div><a id="teacher" href="https://chasulu.w7s.cloud/ds-class-scores/dual/teacher" style="color:#245c50">管理后台</a></div></header>
+  <header><div class="wrap">
+    <div class="brand"><span class="symbol" aria-hidden="true"></span>课程练习站</div>
+    <a id="teacher" class="site-status" href="https://chasulu.w7s.cloud/ds-class-scores/dual/teacher" aria-label="正在检查在线状态，进入管理员登录页" title="正在检查在线状态，进入管理员登录页"></a>
+  </div></header>
   <main class="wrap">
     <h1>选择课程</h1>
     <div class="courses">
@@ -60,11 +68,37 @@
   <script>
     if (location.protocol === 'file:') {
       document.querySelector('.course.oop').href = './原程序设计练习.html?entry=direct';
-    } else {
-      fetch('https://chasulu.w7s.cloud/ds-class-scores/dual/api/class/config?course=oop').then(r=>r.ok?r.json():null).then(config=>{
-        if(config?.enabled) document.querySelector('#teacher').hidden=false;
-      }).catch(()=>{});
     }
+    const statusLink=document.getElementById('teacher');
+    if(statusLink.protocol==='file:') statusLink.href='https://chasulu.w7s.cloud/ds-class-scores/dual/teacher';
+    const statusUrl=new URL('api/class/info',statusLink.href);
+    let checkNumber=0;
+    async function checkStatus(){
+      if(document.hidden) return;
+      const current=++checkNumber;
+      let online=false;
+      if(navigator.onLine){
+        const controller=new AbortController();
+        const timeout=setTimeout(()=>controller.abort(),6000);
+        try{
+          const response=await fetch(statusUrl,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+          if(response.ok){
+            const service=await response.json();
+            online=service.app==='two-course-class' || service.app==='two-course-class-preview';
+          }
+        }catch{}
+        finally{clearTimeout(timeout)}
+      }
+      if(current!==checkNumber) return;
+      statusLink.dataset.state=online?'online':'offline';
+      statusLink.title=(online?'班级服务在线':'班级服务暂时无法连接')+'，进入管理员登录页';
+      statusLink.setAttribute('aria-label',statusLink.title);
+    }
+    checkStatus();
+    setInterval(checkStatus,60000);
+    document.addEventListener('visibilitychange',checkStatus);
+    window.addEventListener('online',checkStatus);
+    window.addEventListener('offline',checkStatus);
 // The original data-structures course is unlocked by its class or guest share link.
 const dsCourse = document.querySelector('.course:not(.oop)');
 const originalClass = new URL(dsCourse.href);
