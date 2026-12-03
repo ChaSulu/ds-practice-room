@@ -57,6 +57,21 @@
     function nextDelivery(job) {
         return Math.max(job.sendAt||0,job.retryAt||0,job.lease||0);
     }
+    const receiptsKey='classroom.recentDeliveryReceipts';
+    function recentReceipts() {
+        try {return read(window.localStorage,receiptsKey)||[];} catch {return [];}
+    }
+    function rememberReceipt(job,result) {
+        if (!job.signature || result.revision!==job.revision) return;
+        try {
+            const store=window.localStorage;
+            const receipts=recentReceipts().filter(item=>item.key!==job.key).slice(0,31);
+            receipts.unshift({key:job.key,signature:job.signature,revision:job.revision,
+                submitted:Boolean(job.payload.submitted),time:Date.now()});
+            store.removeItem(receiptsKey);
+            store.setItem(receiptsKey,JSON.stringify(receipts));
+        } catch {} // Lack of storage only disables cross-page deduplication.
+    }
     async function deliver() {
         if (delivering||!navigator.onLine) return;
         delivering=true;
@@ -71,7 +86,11 @@
                 try {
                     const receipt=await request('sync',{body:job.payload,token:job.token});
                     if (receipt.ok!==true) throw Error('答卷尚未确认。');
-                    await changeJob(job.key,latest=>latest?.revision===job.revision?null:undefined);
+                    await changeJob(job.key,latest=>{
+                        if(latest?.revision!==job.revision)return;
+                        rememberReceipt(job,receipt);
+                        return null;
+                    });
                 } catch(error) {
                     await changeJob(job.key,latest=>{
                         if (!latest || latest.revision!==job.revision || latest.token!==job.token) return;
@@ -278,14 +297,20 @@
             seen.set(summary.id,signature);
             const key=JSON.stringify([course,profile.student,summary.id]);
             changeJob(key,prior=>{
-                if (prior?.payload.submitted && !summary.submitted) return;
-                const revision=Math.max(Date.now(),(prior?.revision||0)+1);
-                // Save each draft locally now; a fixed deadline collects the latest answers.
+                const last=published?recentReceipts().find(item=>item.key===key):null;
+                if (!summary.submitted && (prior?.payload.submitted || last?.submitted)) return;
+                if (prior?.signature===signature || (!prior && last?.signature===signature)) return;
+                const revision=Math.max(Date.now(),(prior?.revision||0)+1,(last?.revision||0)+1);
+                // Keep every change locally. The first draft is due within a minute;
+                // after that the administrator gets at most one draft every five minutes.
                 const batchDraft=published && course==='oop' && summary.paper==='teacher' && !summary.submitted;
-                const nextDraft=prior?.lease>Date.now()?Date.now()+60000:prior?.sendAt;
-                const sendAt=batchDraft?(nextDraft||Date.now()+60000):0;
+                let sendAt=0;
+                if (batchDraft) {
+                    const draftDue=last?last.time+300000:Date.now()+60000;
+                    sendAt=prior?.lease>Date.now()?Date.now()+300000:prior?.sendAt||draftDue;
+                }
                 const retryAt=batchDraft?(prior?.retryAt||0):0;
-                return {key,student:profile.student,course,token:profile.token,revision,sendAt,failures:0,retryAt,payload:{...payload,revision}};
+                return {key,student:profile.student,course,token:profile.token,revision,signature:published?signature:null,sendAt,failures:0,retryAt,payload:{...payload,revision}};
             }).then(()=>wake(summary.submitted?50:450)).catch(()=>seen.delete(summary.id));
         }
         let visitor=localStorage.getItem('preview.classroom.visitor');
