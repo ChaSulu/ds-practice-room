@@ -303,7 +303,8 @@
                 const revision=Math.max(Date.now(),(prior?.revision||0)+1,(last?.revision||0)+1);
                 // Keep every change locally. The first draft is due within a minute;
                 // after that the administrator gets at most one draft every five minutes.
-                const batchDraft=published && course==='oop' && summary.paper==='teacher' && !summary.submitted;
+                const standardPaper=summary.paper==='teacher' || (summary.paper.startsWith('set-') && ['exam','practice'].includes(summary.mode));
+                const batchDraft=published && course==='oop' && standardPaper && !summary.submitted;
                 let sendAt=0;
                 if (batchDraft) {
                     const draftDue=last?last.time+300000:Date.now()+60000;

@@ -215,7 +215,7 @@
           '<div class="ool-tablewrap"><table class="ool-table"><thead><tr><th>题号</th><th>题型</th><th>结果</th><th>得分</th><th>答卷</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'});
       }
       for (const run of runs) {
-        entries.push({time:run.time,html:'<details class="ool-q"><summary>原卷第 '+(run.index+1)+' 题 · '+escape(run.type)+' · '+escape(run.status)+'</summary><p>'+escape(date(run.time))+'</p><h4>本次代码</h4><pre class="ool-answer">'+escape(run.code)+'</pre><h4>标准输入</h4><pre class="ool-answer">'+escape(run.input||'（空）')+'</pre><h4>结果</h4><pre class="ool-answer">'+escape(run.output||run.status)+'</pre></details>'});
+        entries.push({time:run.time,html:'<details class="ool-q"><summary>题库 P'+String(run.index+1).padStart(2,'0')+' · '+escape(run.type)+' · '+escape(run.status)+'</summary><p>'+escape(date(run.time))+'</p><h4>本次代码</h4><pre class="ool-answer">'+escape(run.code)+'</pre><h4>标准输入</h4><pre class="ool-answer">'+escape(run.input||'（空）')+'</pre><h4>结果</h4><pre class="ool-answer">'+escape(run.output||run.status)+'</pre></details>'});
       }
       return entries.length?entries.sort((a,b)=>b.time-a.time).map(e=>e.html).join(''):empty('交卷、运行代码或提交评测后，可以在这里回看。');
     }
@@ -227,7 +227,7 @@
         sections.map((s, i) => option(i, s, sectionFilter === String(i))).join('') + '</select></label>' +
         (visible.length ? button('retry', '重练这 ' + visible.length + ' 题', 'class="ool-primary"') : '') + '</div>' +
         (visible.length ? visible.map(({ record, item }) => '<article class="ool-row"><div><h4>' + escape(sections[item.section]) +
-          ' · 原卷第 ' + (item.sourceIndex + 1) + ' 题</h4><p>' + escape(item.stem.split('\n')[0]) +
+          ' · 题库 P' + String(item.sourceIndex + 1).padStart(2,'0') + '</h4><p>' + escape(item.stem.split('\n')[0]) +
           '</p><small>' + itemStatus(item) + '　' + number(item.score) + ' / ' + number(item.points) + ' 分</small></div>' +
           button('review', '看这道题', 'data-id="' + escape(record.id) + '" data-index="' + item.sourceIndex + '"') + '</article>').join('')
           : empty('目前这个范围内没有已评分的错题。'));

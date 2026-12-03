@@ -61,6 +61,23 @@ for invalid in (-1, 101):
     }
   ];
 
+  const extraSamples = [
+    ['py-person', '编程实现：定义一个类 Person', '用两个不同的姓名和年龄检查实例属性和显示方法。'],
+    ['py-upper-file', '从键盘输入一个字符串', '输入英文字符串后，检查 text.txt 保存的内容。', 'PyThon'],
+    ['py-name', '将全部小写的姓名拼音赋给 name', '替换姓名，检查大小写、前后缀判断与拆分结果。', 'zhao.han'],
+    ['py-max', '自定义函数，求两个数', '调用你定义的函数，检查参数顺序、负数和相等值。', '3\n5'],
+    ['py-odd', '编写一个 Python 函数 is_odd', '检查正数、零和负数的奇偶性。', '7'],
+    ['py-line-scores', '文件 data.txt 中有多行数据', '提供已有的 data.txt，逐行核对总和与平均值。'],
+    ['py-dates', '编程实现：利用正则表达式提取给定字符串', '检查正则提取的完整日期时间。'],
+    ['py-point', '定义类表示二维坐标系', '检查坐标显示、两点距离与中点坐标。']
+  ].map(([key, starts, description, input]) => ({key, starts, description, input}));
+
+  function findSample(q) {
+    return extraSamples.find(s => s.key === q.judgeKey)
+      || samples.find(s => q.prompt.startsWith(s.starts))
+      || extraSamples.find(s => q.prompt.startsWith(s.starts));
+  }
+
   function loadScript(file, global) {
     if (!modules.has(file)) {
       const loading = new Promise((resolve, reject) => {
@@ -142,7 +159,7 @@ def execute(source, supplied_input, test, setup):
                     if isinstance(stream, io.IOBase) and not stream.closed and stream.writable():
                         stream.flush()
                 scope = dict(fixtures)
-                scope.update(module.__dict__, _stdout=out.getvalue())
+                scope.update(module.__dict__, _stdout=out.getvalue(), _student_source=source)
                 try:
                     exec(compile(test, "样例检查", "exec"), scope)
                     result["sample"] = "通过"
@@ -306,10 +323,10 @@ execute(student_source, test_input, test_source, test_setup)
   }
 
   async function assess(job,q,assets,report=()=>{}) {
-    const sampleIndex=samples.findIndex(sample=>q.prompt.startsWith(sample.starts));
-    if(sampleIndex<0)throw Error('此题尚未配置测试点。');
+    const sample=findSample(q);
+    if(!sample)throw Error('此题尚未配置测试点。');
     const judge=await loadScript('oop-judge.js','OOPJudge');
-    const plan=judge.plans[sampleIndex], results=[];
+    const plan=sample.key?judge.extraPlans[sample.key]:judge.plans[samples.indexOf(sample)], results=[];
     for(const point of plan) {
       if(job!==active && job!==automatic)throw Error('已停止。');
       const status='测试点 '+(results.length+1)+' / '+plan.length+'　'+point.label;
@@ -377,7 +394,10 @@ execute(student_source, test_input, test_source, test_setup)
         return;
       }
       const checking=mode==='样例自测';
-      const r=await runOne(job,assets,{input:job.input,check:checking?sample.check:''},()=>report(checking?'正在检查样例…':'正在运行…'));
+      const point=checking && sample.key
+        ? (await loadScript('oop-judge.js','OOPJudge')).extraPlans[sample.key][0]
+        : {input:job.input,check:checking?sample.check:''};
+      const r=await runOne(job,assets,point,()=>report(checking?'正在检查样例…':'正在运行…'));
       const lines=[r.out,r.err,r.error,r.file&&'data.txt（前 6 行）\n'+r.file].filter(Boolean);
       finish(r.sample?'样例'+r.sample:r.error?(r.error.includes('8 秒')?'执行超时':'运行出错'):'运行完成',
         lines.join('\n').trimEnd()||(checking?'':'程序没有输出。'));
@@ -437,7 +457,7 @@ execute(student_source, test_input, test_source, test_setup)
         drawVerdict(mounted);
         continue;
       }
-      const sample=samples.find(s=>q.prompt.startsWith(s.starts));
+      const sample=findSample(q);
       const state=stateFor(q), config={q,i,answers,onVerdict};
       const view=document.createElement('section');
       view.answer=answers[i];view.currentVerdict=verdicts[i];

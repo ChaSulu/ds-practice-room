@@ -24,6 +24,7 @@
     url.searchParams.delete('view');
     url.searchParams.delete('name');
     url.searchParams.delete('from');
+    url.searchParams.delete('source');
     return url.href;
   }
 
@@ -164,20 +165,20 @@
 
   function showOrder(container, indices, bank, label, launch) {
     container.innerHTML = '<div class="ob-section"><h3>'+escape(label)+'</h3><div>'+selectionSummary(indices,bank)+'</div>'+
-      '<p class="ob-order">原卷题序　'+indices.map(numberLabel).join(' · ')+'</p><div class="ob-share-box"></div>'+
+      '<p class="ob-order">题库编号　'+indices.map(numberLabel).join(' · ')+'</p><div class="ob-share-box"></div>'+
       button('开始练习','launch','ob-primary ob-open')+'</div>';
     renderShare(container.querySelector('.ob-share-box'),indices);
     container.querySelector('[data-ob=launch]').onclick = () => launch(indices,label);
   }
 
-  function open({bank,sections,startSet,close,tab='catalog'}) {
+  function open({bank,sections,papers=[],startSet,close,tab='catalog'}) {
     let starting = false;
     const dialog = createDialog('题库与抽练',() => { if (!starting) close?.(); });
     const body = dialog.querySelector('.ob-body');
     const tabs = dialog.querySelector('.ob-tabs');
     const footer = dialog.querySelector('.ob-footer');
     const picks = new Set();
-    const search = {text:'', section:''};
+    const search = {text:'', section:'', paper:''};
     const tabsDef = [['catalog','题库浏览'],['build','抽题组卷'],['share','练同一套']];
     const typeOpts = option('','全部题型') + sections.map((label,i) => option(i,label)).join('');
     tabs.hidden=false;
@@ -200,17 +201,19 @@
 
     function catalog() {
       body.innerHTML = '<div class="ob-controls"><label class="ob-search">搜索题目<input type="search" placeholder="题号、题干或选项" value="'+escape(search.text)+'"></label>'+
-        '<label>题型<select>'+typeOpts+'</select></label></div>'+
+        '<label>题型<select data-section>'+typeOpts+'</select></label>'+
+        (papers.length>1?'<label>试卷<select data-paper>'+option('','全部试卷')+papers.map((p,i)=>option(i,p.title)).join('')+'</select></label>':'')+'</div>'+
         '<div class="ob-actions">'+button('展开全部解析','expand')+button('勾选筛选结果','select')+button('练筛选结果','filtered')+'</div>'+
         '<p class="ob-info" aria-live="polite"></p><div class="ob-list"></div>';
       const list=body.querySelector('.ob-list');
-      const section=body.querySelector('select');
+      const section=body.querySelector('[data-section]'),paper=body.querySelector('[data-paper]');
       const query=body.querySelector('input[type=search]');
       const found=body.querySelector('.ob-info');
       const expand=body.querySelector('[data-ob=expand]');
       const all=body.querySelector('[data-ob=select]');
       const filtered=body.querySelector('[data-ob=filtered]');
       section.value=search.section;
+      if(paper) paper.value=search.paper;
       let matches=[];
       footer.hidden=false;
       footer.innerHTML='<span class="ob-count-selected" aria-live="polite"></span><div class="ob-controls">'+button('清空勾选','clear','ob-link')+button('练所选题','selected','ob-primary')+'</div>';
@@ -232,13 +235,15 @@
       function updateExpand() {
         const details=[...list.querySelectorAll('details')];
         const verb=details.length&&details.every(d=>d.open)?'收起':'展开';
-        expand.textContent=verb+(search.text||search.section!==''?'筛选结果解析':'全部解析');
+        expand.textContent=verb+(search.text||search.section!==''||search.paper!==''?'筛选结果解析':'全部解析');
       }
       function update() {
         search.text=query.value;
         search.section=section.value;
+        search.paper=paper?.value || '';
         const terms=query.value.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
-        matches=everything.filter(i=>{
+        const scoped=search.paper===''?everything:papers[Number(search.paper)].order;
+        matches=scoped.filter(i=>{
           const q=bank[i];
           if(section.value!=='' && q.section!==Number(section.value))return false;
           const corpus=[numberLabel(i),'第'+(i+1)+'题',sections[q.section],q.prompt,...(q.options||[])].join(' ').normalize('NFKC').toLowerCase();
@@ -274,6 +279,7 @@
       footer.querySelector('[data-ob=clear]').onclick=()=>{picks.clear();list.querySelectorAll('input:checked').forEach(el=>{el.checked=false;});updatePicked();};
       footer.querySelector('[data-ob=selected]').onclick=()=>launch(everything.filter(i=>picks.has(i)),'自选题练习');
       query.oninput=section.onchange=update;
+      if(paper) paper.onchange=update;
       update();
     }
 
@@ -322,7 +328,7 @@
     }
     switchTab(tabsDef.some(([id])=>id===tab)?tab:'catalog');
   }
-  function guide({bank,sections,papers,selected,startSet}) {
+  function guide({bank,sections,papers,selected,startSet,openPaper}) {
     const dialog=createDialog('本卷答案与解析');
     const body=dialog.querySelector('.ob-body');
     body.innerHTML='<div class="ob-controls"><label>试卷<select data-paper></select></label><label>题型<select data-section></select></label></div><div data-content></div>';
@@ -355,6 +361,7 @@
     }
     paperSelect.onchange=changePaper;typeSelect.onchange=renderSheet;changePaper();
     footer.querySelector('[data-ob=practice]').onclick=()=>{
+      if(paper().id && typeSelect.value===''){const id=paper().id;dialog.close();openPaper(id);return;}
       const label=paper().title+(typeSelect.value===''?'':' · '+sections[Number(typeSelect.value)]);
       const order=visible();dialog.close();startSet(order,label);
     };
